@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg">
+<title>Werkbank – Adrian Velicu</title>
+<!--TOKEN-->
+<style>
+:root{--bg:#0b0b0d;--f1:#141418;--f2:#1c1c22;--gold:#C4A06A;--gh:#E0C79B;--gt:#b6802a;--tx:#f4f6fb;--t2:rgba(244,246,251,.62);--li:rgba(196,160,106,.22);--rot:#e0675a;--gruen:#6dbf8b;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom));min-height:100dvh}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:rgba(11,11,13,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--li)}
+header h1{flex:1;margin:0;font-size:1.05rem;letter-spacing:.02em}header h1 small{display:block;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:700}
+main{padding:14px 16px;max-width:760px;margin:0 auto}
+h2{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:22px 0 8px}
+.k{background:var(--f1);border:1px solid var(--li);border-radius:var(--r);padding:14px;margin:0 0 10px}
+.k.klick{cursor:pointer}.k.klick:active{background:var(--f2)}
+.z{display:flex;gap:10px;align-items:center;justify-content:space-between}.z>div{min-width:0}
+.t{font-weight:650}.s{color:var(--t2);font-size:.88rem}.s b{color:var(--tx);font-weight:600}
+.b{display:inline-block;font-size:.7rem;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--f2);color:var(--gh);border:1px solid var(--li);margin-right:5px}
+.b.dr{background:rgba(224,103,90,.15);color:var(--rot);border-color:rgba(224,103,90,.5)}.b.ok{color:var(--gruen);border-color:rgba(109,191,139,.5)}.b.neu{background:var(--gold);color:#0b0b0d;border-color:var(--gold)}
+button,.btn{font:inherit;font-weight:650;border:1px solid var(--li);background:var(--f2);color:var(--tx);padding:10px 16px;border-radius:12px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.g,button.g{background:linear-gradient(135deg,#E0C79B,#C4A06A 45%,#b6802a);color:#0b0b0d;border:0}
+button.rot{color:var(--rot)}button.klein,.btn.klein{padding:6px 12px;font-size:.85rem}
+.reihe{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+label{display:block;font-size:.8rem;color:var(--t2);margin:10px 0 0}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--li);border-radius:10px;padding:10px 12px;margin-top:4px}
+textarea{min-height:84px;resize:vertical}input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:rgba(11,11,13,.96);backdrop-filter:blur(12px);border-top:1px solid var(--li);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;color:var(--t2);padding:6px 2px;font-size:.68rem;font-weight:600;border-radius:10px;position:relative}
+nav button svg{display:block;margin:0 auto 2px;width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav button.an{color:var(--gh)}nav .pt{position:absolute;top:0;left:55%;min-width:17px;height:17px;border-radius:9px;background:var(--gold);color:#000;font-size:.65rem;line-height:17px;font-weight:800}
+.mic{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:7;width:58px;height:58px;border-radius:50%;padding:0;background:linear-gradient(135deg,#E0C79B,#C4A06A 45%,#b6802a);border:0;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.mic svg{width:26px;height:26px;stroke:#0b0b0d;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mic.hoert{animation:p 1s infinite}@keyframes p{50%{box-shadow:0 0 0 12px rgba(196,160,106,.25)}}
+.blatt{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.blatt>div{background:var(--f1);border-top:1px solid var(--gold);border-radius:22px 22px 0 0;width:100%;max-width:760px;max-height:92dvh;overflow:auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
+.leer{color:var(--t2);text-align:center;padding:26px 10px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.fotos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--li);cursor:pointer}
+.pos{display:grid;grid-template-columns:1fr 62px 86px 30px;gap:6px;align-items:end}.pos input{margin-top:2px}
+.summe{text-align:right;font-weight:700;font-size:1.1rem;margin-top:10px}
+.hinweis{background:rgba(196,160,106,.1);border:1px solid var(--li);border-radius:12px;padding:10px 12px;font-size:.85rem;color:var(--gh);margin:8px 0}
+#druck{display:none}
+@media print{body>*:not(#druck){display:none!important}#druck{display:block;color:#000;background:#fff;font:12pt/1.45 Georgia,serif;padding:0}#druck table{width:100%;border-collapse:collapse}#druck td,#druck th{padding:6px 4px;border-bottom:1px solid #bbb;text-align:left}#druck .r{text-align:right}html,body{background:#fff}}
+</style></head>
+<body>
+<header><h1><small>Werkbank</small>Adrian Velicu</h1><span id="sync" class="s"></span><button class="klein" id="einst">Einstellungen</button></header>
+<main id="m"></main>
+<button class="mic" id="mic" aria-label="Sprechen"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+<nav id="nav"></nav>
+<div id="druck"></div>
+<script>
+'use strict';
+/* ---------- Hilfen ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='class')e.className=v;else if(n.startsWith('on'))e.addEventListener(n.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(n,v===true?'':v)}for(const c of k.flat())if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(c));return e};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const EUR=n=>(Number(n)||0).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const tagStr=d=>new Date(d).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'});
+const isoTag=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const STATUS=['neu','Terminwunsch','Rückruf','Aufmaß geplant','Angebot raus','Gewonnen','Verloren'];
+const ICON={heute:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',anfragen:'<path d="M4 5h16v11H8l-4 4z"/>',termine:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',angebote:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',fotos:'<rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/>'};
+/* ---------- Daten ---------- */
+const LEER={anfragen:[],termine:[],angebote:[],rechnungen:[],zaehlerR:1,notizen:[],zaehler:1,firma:{name:'Adrian Velicu – Fenster & Türen',adresse:'Acholhäuserstraße 2, 97253 Gaukönigshofen',tel:'0159 013722767',mail:'Adrianvelicu@gmail.com',web:'',kleinunternehmer:true,gueltig:30,zahlungsziel:14,iban:'',steuernr:'',zusatz:'Einsatzgebiet: Umkreis 80 km um Gaukönigshofen.'},stand:0};
+let D;try{D=Object.assign({},LEER,JSON.parse(localStorage.getItem('werkbank')||'{}'))}catch{D=structuredClone(LEER)}
+D.firma=Object.assign({},LEER.firma,D.firma);
+let pushT;const speichern=()=>{D.stand=Date.now();localStorage.setItem('werkbank',JSON.stringify(D));clearTimeout(pushT);pushT=setTimeout(push,800)};
+/* Fotos in IndexedDB (bleiben auf dem Gerät) */
+const idb=new Promise((ok,no)=>{const r=indexedDB.open('werkbank-fotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('f',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const dbTx=async(m,fn)=>{const db=await idb;return new Promise((ok,no)=>{const t=db.transaction('f',m),s=t.objectStore('f'),q=fn(s);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})};
+const fotoAlle=()=>dbTx('readonly',s=>s.getAll()),fotoPut=f=>dbTx('readwrite',s=>s.put(f)),fotoDel=id=>dbTx('readwrite',s=>s.delete(id));
+const klein=file=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{const m=1600,k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>ok(b),'image/jpeg',.82)};i.onerror=no;i.src=u});
+/* ---------- Sync mit Website-Anbindung ---------- */
+const tok=()=>window.APP_TOKEN||localStorage.getItem('werkbank-token')||'';
+const api=(p,o={})=>fetch(p,Object.assign({headers:{'x-token':tok(),'content-type':'application/json'}},o)).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+let online=false;
+async function sync(){
+  try{
+    const eing=await api('/api/eingang');online=true;
+    const neu=eing.filter(a=>!D.anfragen.some(x=>x.id===a.id));
+    if(neu.length){D.anfragen.unshift(...neu);if('Notification'in window&&Notification.permission==='granted')neu.forEach(a=>new Notification('Neue Anfrage',{body:(a.name||'')+' · '+(a.leistungen||[]).join(', ')}))}
+    if(eing.length)await api('/api/eingang',{method:'POST',body:JSON.stringify({ids:eing.map(a=>a.id)})});
+    if(!D.stand||!D.anfragen.length&&!D.termine.length){const s=await api('/api/daten');if(s&&s.stand>(D.stand||0)){D=Object.assign({},LEER,s);D.firma=Object.assign({},LEER.firma,D.firma)}}
+    if(neu.length){speichern()}else await push();
+  }catch{online=false}
+  $('#sync').textContent=online?'● verbunden':'○ nur lokal';$('#sync').style.color=online?'var(--gruen)':'var(--t2)';
+  if(!document.querySelector('.blatt'))zeige();
+}
+async function push(){if(!online)return;try{await api('/api/daten',{method:'PUT',body:JSON.stringify(D)})}catch{}}
+/* ---------- Ansichten ---------- */
+let tab='heute';
+const TABS=[['heute','Heute'],['anfragen','Anfragen'],['termine','Termine'],['angebote','Angebote'],['fotos','Fotos']];
+function nav(){const n=$('#nav');n.replaceChildren();const neu=D.anfragen.filter(a=>a.status==='neu'||a.status==='Terminwunsch').length;
+  for(const[k,l]of TABS){const b=el('button',{class:k===tab?'an':'',onclick:()=>{tab=k;zeige()}});b.innerHTML='<svg viewBox="0 0 24 24">'+ICON[k]+'</svg>';b.append(l);if(k==='anfragen'&&neu)b.append(el('span',{class:'pt'},String(neu)));n.append(b)}}
+function zeige(){nav();const m=$('#m');m.replaceChildren();({heute,anfragen,termine,angebote,fotos})[tab](m)}
+function kontaktLinks(a){const nr=(a.telefon||'').replace(/[^\d+]/g,'');const wa=nr?nr.replace(/^\+/,'').replace(/^00/,'').replace(/^0/,'49'):'';
+  return[nr&&el('a',{class:'btn klein g',href:'tel:'+nr},'Anrufen'),wa&&el('a',{class:'btn klein',href:'https://wa.me/'+wa,target:'_blank',rel:'noopener'},'WhatsApp'),a.email&&el('a',{class:'btn klein',href:'mailto:'+a.email},'E-Mail')]}
+function anfrageKarte(a){const dr=/dringend/i.test(a.zeitraum||'')||(a.leistungen||[]).some(x=>/glasbruch/i.test(x));
+  return el('div',{class:'k klick',onclick:()=>anfrageBlatt(a.id)},el('div',{class:'z'},el('div',{},el('div',{class:'t'},a.name||'(ohne Namen)'),el('div',{class:'s'},(a.wunsch?'Wunsch: '+a.wunsch.art+' '+(a.wunsch.tag?tagStr(a.wunsch.tag):'')+' '+a.wunsch.zeit+' · ':'')+([(a.leistungen||[]).join(', '),a.ort].filter(Boolean).join(' · ')||'—'))),el('div',{},(a.status==='neu'||a.status==='Terminwunsch')?el('span',{class:'b neu'},a.status):el('span',{class:'b'},a.status),dr&&el('span',{class:'b dr'},'dringend'))))}
+function terminKarte(t){const a=D.anfragen.find(x=>x.id===t.anfrage);return el('div',{class:'k klick',onclick:()=>terminBlatt(t.id)},el('div',{class:'z'},el('div',{},el('div',{class:'t'},(t.zeit||'')+' · '+t.titel),el('div',{class:'s'},[t.ort,a&&a.name].filter(Boolean).join(' · '))),el('span',{class:'b'},t.art)))}
+function heute(m){const h=isoTag(new Date()),tt=D.termine.filter(t=>t.tag===h).sort((a,b)=>(a.zeit||'').localeCompare(b.zeit||''));
+  const neu=D.anfragen.filter(a=>['neu','Rückruf','Terminwunsch'].includes(a.status));
+  m.append(el('h2',{},'Heute · '+tagStr(new Date())));
+  tt.length?tt.forEach(t=>m.append(terminKarte(t))):m.append(el('div',{class:'leer'},'Heute keine Termine.'));
+  m.append(el('h2',{},'Rückruf & neue Anfragen ('+neu.length+')'));
+  neu.length?neu.slice(0,8).forEach(a=>m.append(anfrageKarte(a))):m.append(el('div',{class:'leer'},'Alles beantwortet. 👍'));
+  const off=D.angebote.filter(g=>g.status==='offen').length,w=D.angebote.filter(g=>g.status==='offen').reduce((s,g)=>s+gesamt(g),0);
+  m.append(el('h2',{},'Offene Angebote'),el('div',{class:'k'},el('div',{class:'t'},off+' offen · '+EUR(w))));
+  if(!online)m.append(el('div',{class:'hinweis'},'Website-Anbindung nicht aktiv: Anfragen von der Website kommen erst an, wenn der Werkbank-Server läuft (siehe LIESMICH). Manuell anlegen geht immer.'));
+  m.append(el('button',{class:'g',onclick:()=>anfrageBlatt(null)},'+ Anfrage von Hand anlegen'))}
+function anfragen(m){const f=m.dataset.f||'alle';m.append(el('div',{class:'reihe'},['alle',...STATUS].map(s=>el('button',{class:'klein'+(s===(window._af||'alle')?' g':''),onclick:()=>{window._af=s;zeige()}},s))));
+  const l=D.anfragen.filter(a=>(window._af||'alle')==='alle'||a.status===window._af);m.append(el('div',{style:'height:10px'}));
+  l.length?l.forEach(a=>m.append(anfrageKarte(a))):m.append(el('div',{class:'leer'},'Keine Anfragen.'));
+  m.append(el('button',{class:'g',onclick:()=>anfrageBlatt(null)},'+ Neue Anfrage'))}
+function termine(m){const h=isoTag(new Date());const l=D.termine.filter(t=>t.tag>=h).sort((a,b)=>(a.tag+(a.zeit||'')).localeCompare(b.tag+(b.zeit||'')));
+  let letzt='';l.forEach(t=>{if(t.tag!==letzt){m.append(el('h2',{},tagStr(t.tag)));letzt=t.tag}m.append(terminKarte(t))});
+  if(!l.length)m.append(el('div',{class:'leer'},'Keine kommenden Termine.'));
+  m.append(el('div',{class:'reihe'},el('button',{class:'g',onclick:()=>terminBlatt(null)},'+ Termin'),l.length&&el('button',{onclick:icsAlle},'Kalender-Datei (.ics)')))}
+const pos=g=>g.pos.reduce((s,p)=>s+(+p.menge||0)*(+p.preis||0),0),gesamt=g=>pos(g);
+function angebote(m){const l=D.angebote.slice().reverse();l.forEach(g=>{const a=D.anfragen.find(x=>x.id===g.anfrage);m.append(el('div',{class:'k klick',onclick:()=>angebotBlatt(g.id)},el('div',{class:'z'},el('div',{},el('div',{class:'t'},g.nr+' · '+(g.kunde||'—')),el('div',{class:'s'},new Date(g.datum).toLocaleDateString('de-DE'))),el('div',{style:'text-align:right'},el('div',{class:'t'},EUR(gesamt(g))),el('span',{class:'b'+(g.status==='angenommen'?' ok':'')},g.status)))))});
+  if(!l.length)m.append(el('div',{class:'leer'},'Noch kein Angebot.'));m.append(el('button',{class:'g',onclick:()=>angebotBlatt(null)},'+ Neues Angebot'));
+  m.append(el('h2',{},'Rechnungen'));const R=(D.rechnungen||[]).slice().reverse();
+  R.forEach(r=>m.append(el('div',{class:'k klick',onclick:()=>rechnungBlatt(r.id)},el('div',{class:'z'},el('div',{},el('div',{class:'t'},r.nr+' · '+(r.kunde||'—')),el('div',{class:'s'},'fällig '+new Date(r.faellig).toLocaleDateString('de-DE'))),el('div',{style:'text-align:right'},el('div',{class:'t'},EUR(gesamt(r))),el('span',{class:'b'+(r.status==='bezahlt'?' ok':(new Date(r.faellig)<new Date()?' dr':''))},r.status==='bezahlt'?'bezahlt':(new Date(r.faellig)<new Date()?'überfällig':'offen')))))));
+  if(!R.length)m.append(el('div',{class:'leer'},'Noch keine Rechnung. Im Angebot: „Rechnung erstellen“.'))}
+function rechnungAus(kopie){const F=D.firma,h=new Date(),f=new Date(Date.now()+(+F.zahlungsziel||14)*864e5);
+  const r={id:uid(),art:'Rechnung',nr:'R-'+h.getFullYear()+'-'+String(D.zaehlerR||1).padStart(3,'0'),datum:h.toISOString(),leistung:isoTag(h),faellig:f.toISOString(),kunde:kopie.kunde,adresse:kopie.adresse,anfrage:kopie.anfrage,angebot:kopie.nr,pos:JSON.parse(JSON.stringify(kopie.pos)),status:'offen',text:'Für meine Leistungen (laut Angebot '+kopie.nr+') berechne ich:'};
+  D.rechnungen=D.rechnungen||[];D.rechnungen.push(r);D.zaehlerR=(D.zaehlerR||1)+1;return r}
+function rechnungBlatt(id){const r=D.rechnungen.find(x=>x.id===id);if(!r)return;const F=D.firma;
+  const f=el('form',{onsubmit:e=>e.preventDefault()},el('h2',{style:'margin-top:0'},'Rechnung '+r.nr),el('div',{class:'s'},(r.kunde||'—')+(r.adresse?' · '+r.adresse:'')+' · aus Angebot '+r.angebot),
+    el('div',{class:'k',style:'margin-top:10px'},r.pos.filter(p=>p.text||p.preis).map(p=>el('div',{class:'z s'},el('span',{},p.menge+' × '+p.text),el('b',{},EUR((+p.menge||0)*(+p.preis||0))))),el('div',{class:'summe'},'Gesamt '+EUR(gesamt(r)))),
+    el('div',{class:'hinweis'},F.kleinunternehmer?'Kleinunternehmer: Auf der Rechnung steht „Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.“':'Umsatzsteuer wird in dieser Fassung nicht ausgewiesen.'),
+    (!F.iban||!F.steuernr)&&el('div',{class:'hinweis',style:'color:var(--rot)'},'Für eine gültige Rechnung noch in den Einstellungen eintragen: '+[!F.iban&&'IBAN',!F.steuernr&&'Steuernummer'].filter(Boolean).join(' und ')+'.'),
+    feld('Leistungsdatum','leistung',r.leistung,'date'),el('label',{},'Status',el('select',{name:'status'},['offen','bezahlt'].map(s=>el('option',{selected:s===r.status},s)))),
+    el('div',{class:'reihe'},el('button',{class:'g',onclick:()=>{Object.assign(r,lesen(f));speichern();zu()}},'Speichern'),el('button',{onclick:()=>{Object.assign(r,lesen(f));speichern();drucken(r)}},'Drucken / PDF'),el('button',{class:'rot',onclick:()=>{if(confirm('Rechnung löschen? (Rechnungsnummern sollten lückenlos bleiben)')){D.rechnungen=D.rechnungen.filter(x=>x!==r);speichern();zu()}}},'Löschen'),el('button',{onclick:()=>zu()},'Schließen')));
+  const zu=blatt(f)}
+async function fotos(m){const l=(await fotoAlle()).sort((a,b)=>b.zeit-a.zeit);
+  m.append(el('div',{class:'hinweis'},'Fotos bleiben auf diesem Gerät (nicht in der Cloud). Sie lassen sich einer Anfrage zuordnen.'),el('label',{class:'btn g',style:'cursor:pointer'},'+ Foto aufnehmen / wählen',el('input',{type:'file',accept:'image/*',capture:'environment',multiple:true,style:'display:none',onchange:async e=>{for(const f of e.target.files)await fotoPut({id:uid(),zeit:Date.now(),blob:await klein(f),anfrage:window._fa||'',text:''});zeige()}})));
+  const sel=el('select',{onchange:e=>{window._fa=e.target.value}},el('option',{value:''},'Ohne Zuordnung'),D.anfragen.map(a=>el('option',{value:a.id,selected:a.id===window._fa},a.name||a.id)));m.append(el('label',{},'Neue Fotos gehören zu:',sel));
+  const g=el('div',{class:'fotos',style:'margin-top:12px'});l.forEach(f=>{const u=URL.createObjectURL(f.blob);g.append(el('img',{src:u,alt:'Baustellenfoto',onclick:()=>fotoBlatt(f)}))});m.append(g);if(!l.length)m.append(el('div',{class:'leer'},'Noch keine Fotos.'))}
+/* ---------- Blätter ---------- */
+function blatt(inhalt){const b=el('div',{class:'blatt',onclick:e=>{if(e.target===b)zu()}},el('div',{},inhalt));const zu=()=>{b.remove();zeige()};document.body.append(b);return zu}
+const feld=(l,n,v,t='text',extra={})=>el('label',{},l,el(t==='area'?'textarea':'input',Object.assign({name:n,type:t==='area'?null:t,value:t==='area'?null:v??''},extra),t==='area'?(v??''):null));
+const lesen=(f)=>Object.fromEntries([...f.querySelectorAll('[name]')].map(i=>[i.name,i.type==='checkbox'?i.checked:i.value]));
+function anfrageBlatt(id){const neu=!id;const a=neu?{id:uid(),quelle:'manuell',eingang:new Date().toISOString(),status:'neu',name:'',telefon:'',email:'',ort:'',leistungen:[],nachricht:'',notiz:''}:D.anfragen.find(x=>x.id===id);if(!a)return;
+  const f=el('form',{onsubmit:e=>{e.preventDefault()}},
+    el('h2',{style:'margin-top:0'},neu?'Neue Anfrage':'Anfrage'),!neu&&el('div',{class:'reihe',style:'margin:0 0 8px'},kontaktLinks(a)),
+    feld('Name','name',a.name),feld('Telefon','telefon',a.telefon,'tel'),feld('E-Mail','email',a.email,'email'),feld('Ort / Objekt','ort',a.ort),
+    feld('Was steht an?','leist',(a.leistungen||[]).join(', ')),
+    el('label',{},'Status',el('select',{name:'status'},STATUS.map(s=>el('option',{selected:s===a.status},s)))),
+    a.zeitraum&&el('div',{class:'s',style:'margin-top:8px'},el('b',{},'Zeitraum: '),a.zeitraum,' · ',el('b',{},'Gebäude: '),a.gebaeude||'—'),
+    a.planer&&el('div',{class:'hinweis'},'Wunsch-Planer: '+a.planer),
+    a.nachricht&&el('div',{class:'k',style:'margin-top:8px'},el('div',{class:'s'},'Nachricht vom Kunden'),a.nachricht),
+    feld('Meine Notiz','notiz',a.notiz,'area'),
+    el('div',{class:'reihe'},el('button',{class:'g',onclick:()=>{const v=lesen(f);Object.assign(a,{name:v.name,telefon:v.telefon,email:v.email,ort:v.ort,status:v.status,notiz:v.notiz,leistungen:v.leist.split(',').map(s=>s.trim()).filter(Boolean)});if(neu)D.anfragen.unshift(a);speichern();zu()}},'Speichern'),
+      a.wunsch&&el('div',{class:'hinweis'},'Terminwunsch: '+a.wunsch.art+', '+a.wunsch.tag+' '+a.wunsch.zeit+' – bitte bestätigen oder anrufen.'),!neu&&el('button',{onclick:()=>{speichern();zu();terminBlatt(null,a)}},a.wunsch?'Termin bestätigen':'Termin'),!neu&&el('button',{onclick:()=>{zu();angebotBlatt(null,a)}},'Angebot'),
+      !neu&&el('button',{class:'rot',onclick:()=>{if(confirm('Anfrage löschen?')){D.anfragen=D.anfragen.filter(x=>x!==a);speichern();zu()}}},'Löschen'),el('button',{onclick:()=>zu()},'Schließen')));
+  const zu=blatt(f)}
+function terminBlatt(id,a){const neu=!id;const t=neu?{id:uid(),tag:(a&&a.wunsch&&/^\d{4}-\d\d-\d\d$/.test(a.wunsch.tag))?a.wunsch.tag:isoTag(new Date(Date.now()+864e5)),zeit:a&&a.wunsch?({vormittags:'09:00',mittags:'12:00',nachmittags:'14:00',abends:'17:30'}[a.wunsch.zeit]||(/^\d\d:\d\d$/.test(a.wunsch.zeit)?a.wunsch.zeit:'09:00')):'09:00',titel:a?((a.wunsch&&a.wunsch.art)||'Aufmaß')+' '+(a.name||''):'',ort:a?a.ort:'',art:'Aufmaß',anfrage:a?a.id:'',notiz:''}:D.termine.find(x=>x.id===id);
+  const f=el('form',{onsubmit:e=>e.preventDefault()},el('h2',{style:'margin-top:0'},neu?'Neuer Termin':'Termin'),feld('Titel','titel',t.titel),el('div',{class:'reihe'},el('div',{style:'flex:1'},feld('Tag','tag',t.tag,'date')),el('div',{style:'flex:1'},feld('Uhrzeit','zeit',t.zeit,'time'))),feld('Ort','ort',t.ort),
+    el('label',{},'Art',el('select',{name:'art'},['Aufmaß','Montage','Beratung','Reparatur','Abbruch','Sonstiges'].map(s=>el('option',{selected:s===t.art},s)))),feld('Notiz','notiz',t.notiz,'area'),
+    el('div',{class:'reihe'},el('button',{class:'g',onclick:()=>{Object.assign(t,lesen(f));if(!t.titel)t.titel=t.art;if(neu)D.termine.push(t);const an=D.anfragen.find(x=>x.id===t.anfrage);if(an&&an.status==='neu')an.status='Aufmaß geplant';speichern();zu()}},'Speichern'),
+      !neu&&el('button',{onclick:()=>icsDatei([t])},'In Kalender'),!neu&&el('button',{class:'rot',onclick:()=>{D.termine=D.termine.filter(x=>x!==t);speichern();zu()}},'Löschen'),el('button',{onclick:()=>zu()},'Schließen')));
+  const zu=blatt(f)}
+const icsT=t=>{const d=(t.tag||'').replace(/-/g,''),z=(t.zeit||'09:00').replace(':','')+'00',e=(+(t.zeit||'09:00').slice(0,2)+1+'').padStart(2,'0')+(t.zeit||'09:00').slice(3,5)+'00';const esc=s=>String(s||'').replace(/[\\,;]/g,'\\$&').replace(/\n/g,'\\n');
+  return['BEGIN:VEVENT','UID:'+t.id+'@werkbank','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+d+'T'+z,'DTEND:'+d+'T'+e,'SUMMARY:'+esc(t.titel),'LOCATION:'+esc(t.ort),'DESCRIPTION:'+esc(t.notiz),'END:VEVENT'].join('\r\n')};
+function icsDatei(l){const s='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Werkbank//DE\r\n'+l.map(icsT).join('\r\n')+'\r\nEND:VCALENDAR';const a=el('a',{href:URL.createObjectURL(new Blob([s],{type:'text/calendar'})),download:'termine.ics'});document.body.append(a);a.click();a.remove()}
+const icsAlle=()=>icsDatei(D.termine.filter(t=>t.tag>=isoTag(new Date())));
+function angebotBlatt(id,a){const neu=!id;let g=neu?{id:uid(),nr:'A-'+new Date().getFullYear()+'-'+String(D.zaehler).padStart(3,'0'),datum:new Date().toISOString(),kunde:a?a.name:'',adresse:a?a.ort:'',anfrage:a?a.id:'',pos:[{text:'',menge:1,preis:''}],status:'offen',text:'Vielen Dank für Ihre Anfrage. Gerne unterbreite ich Ihnen folgendes Angebot:'}:D.angebote.find(x=>x.id===id);
+  const box=el('div'),sum=el('div',{class:'summe'});const kopie=JSON.parse(JSON.stringify(g));
+  const rech=()=>{sum.textContent='Gesamt '+EUR(gesamt(kopie))};
+  const zeichne=()=>{box.replaceChildren();kopie.pos.forEach((p,i)=>box.append(el('div',{class:'pos'},el('label',{},i?'':'Leistung',el('input',{value:p.text,oninput:e=>p.text=e.target.value,placeholder:'z. B. Fenster 2-flg., Kunststoff'})),el('label',{},i?'':'Menge',el('input',{type:'number',inputmode:'decimal',value:p.menge,oninput:e=>{p.menge=e.target.value;rech()}})),el('label',{},i?'':'€ / Stück',el('input',{type:'number',inputmode:'decimal',value:p.preis,oninput:e=>{p.preis=e.target.value;rech()}})),el('button',{class:'klein rot',onclick:()=>{kopie.pos.splice(i,1);if(!kopie.pos.length)kopie.pos.push({text:'',menge:1,preis:''});zeichne();rech()}},'×'))));rech()};zeichne();
+  const f=el('form',{onsubmit:e=>e.preventDefault()},el('h2',{style:'margin-top:0'},'Angebot '+kopie.nr),feld('Kunde','kunde',kopie.kunde,'text',{oninput:e=>kopie.kunde=e.target.value}),feld('Objekt / Adresse','adresse',kopie.adresse,'text',{oninput:e=>kopie.adresse=e.target.value}),feld('Einleitung','text',kopie.text,'area',{oninput:e=>kopie.text=e.target.value}),box,
+    el('button',{class:'klein',style:'margin-top:8px',onclick:()=>{kopie.pos.push({text:'',menge:1,preis:''});zeichne()}},'+ Position'),sum,D.firma.kleinunternehmer&&el('div',{class:'hinweis'},'Kleinunternehmer: Der Angebotstext enthält den Hinweis „Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.“'),
+    el('label',{},'Status',el('select',{onchange:e=>kopie.status=e.target.value},['offen','angenommen','abgelehnt'].map(s=>el('option',{selected:s===kopie.status},s)))),
+    el('div',{class:'reihe'},el('button',{class:'g',onclick:()=>{const i=D.angebote.findIndex(x=>x.id===kopie.id);if(i<0){D.angebote.push(kopie);D.zaehler++}else D.angebote[i]=kopie;const an=D.anfragen.find(x=>x.id===kopie.anfrage);if(an){if(kopie.status==='angenommen')an.status='Gewonnen';else if(kopie.status==='abgelehnt')an.status='Verloren';else if(['neu','Rückruf','Aufmaß geplant'].includes(an.status))an.status='Angebot raus'}speichern();zu()}},'Speichern'),el('button',{onclick:()=>drucken(kopie)},'Drucken / PDF'),!neu&&el('button',{onclick:()=>{const i=D.angebote.findIndex(x=>x.id===kopie.id);D.angebote[i]=kopie;kopie.status='angenommen';const an=D.anfragen.find(x=>x.id===kopie.anfrage);if(an)an.status='Gewonnen';const r=rechnungAus(kopie);speichern();zu();tab='angebote';zeige();rechnungBlatt(r.id)}},'Rechnung erstellen'),
+      !neu&&el('button',{class:'rot',onclick:()=>{if(confirm('Angebot löschen?')){D.angebote=D.angebote.filter(x=>x.id!==g.id);speichern();zu()}}},'Löschen'),el('button',{onclick:()=>zu()},'Schließen')));
+  const zu=blatt(f)}
+function drucken(g){const F=D.firma,d=$('#druck'),re=g.art==='Rechnung';d.replaceChildren(el('h1',{style:'margin:0'},F.name),el('div',{},F.adresse+' · Tel. '+F.tel+' · '+F.mail),el('hr'),el('h2',{style:'color:#000;letter-spacing:0;text-transform:none;font-size:16pt'},(re?'Rechnung ':'Angebot ')+g.nr),
+  el('div',{},(re?'Rechnungsdatum: ':'Datum: ')+new Date(g.datum).toLocaleDateString('de-DE')),re&&el('div',{},'Leistungsdatum: '+new Date(g.leistung).toLocaleDateString('de-DE')+(F.steuernr?' · Steuernummer: '+F.steuernr:'')),el('p',{},[g.kunde,g.adresse].filter(Boolean).join(' · ')),el('p',{},g.text),
+  el('table',{},el('tr',{},el('th',{},'Leistung'),el('th',{class:'r'},'Menge'),el('th',{class:'r'},'Einzel'),el('th',{class:'r'},'Gesamt')),g.pos.filter(p=>p.text||p.preis).map(p=>el('tr',{},el('td',{},p.text),el('td',{class:'r'},p.menge),el('td',{class:'r'},EUR(p.preis)),el('td',{class:'r'},EUR((+p.menge||0)*(+p.preis||0)))))),
+  el('p',{class:'r',style:'font-weight:700;font-size:13pt'},'Gesamtbetrag: '+EUR(gesamt(g))),F.kleinunternehmer&&el('p',{},'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.'),re?el('p',{},'Bitte überweisen Sie den Betrag bis zum '+new Date(g.faellig).toLocaleDateString('de-DE')+' auf folgendes Konto: IBAN '+(F.iban||'(bitte eintragen)')+', Verwendungszweck '+g.nr+'.'):el('p',{},'Dieses Angebot ist '+F.gueltig+' Tage gültig. '+F.zusatz),el('p',{},re?'Vielen Dank für Ihren Auftrag.':'Mit freundlichen Grüßen'),el('p',{},'Adrian Velicu'));
+  window.print()}
+function fotoBlatt(f){const u=URL.createObjectURL(f.blob);const a=D.anfragen.find(x=>x.id===f.anfrage);const zu=blatt(el('div',{},el('img',{src:u,alt:'',style:'width:100%;border-radius:12px'}),el('div',{class:'s',style:'margin:8px 0'},new Date(f.zeit).toLocaleString('de-DE')+(a?' · '+a.name:'')),el('div',{class:'reihe'},el('a',{class:'btn',href:u,download:'foto-'+f.id+'.jpg'},'Speichern'),el('button',{class:'rot',onclick:async()=>{await fotoDel(f.id);zu()}},'Löschen'),el('button',{onclick:()=>zu()},'Schließen'))))}
+/* ---------- Sprechen (lokal, wie Jarvis: Mikro -> Text -> Befehl) ---------- */
+const WT={sonntag:0,montag:1,dienstag:2,mittwoch:3,donnerstag:4,freitag:5,samstag:6};
+function verstehe(txt){const t=txt.trim(),l=t.toLowerCase();let m;
+  if(m=l.match(/^(notiz|merke|merk dir)[:,]?\s*(.+)/))return{art:'notiz',text:t.replace(/^\S+(\s+dir)?[:,]?\s*/i,'')};
+  if(/termin|aufmaß|aufmass|montage|beratung/.test(l)){let tag=new Date();if(/übermorgen/.test(l))tag=new Date(Date.now()+2*864e5);else if(/morgen/.test(l))tag=new Date(Date.now()+864e5);else{for(const[n,i]of Object.entries(WT))if(l.includes(n)){tag=new Date();tag.setDate(tag.getDate()+((i-tag.getDay()+7)%7||7));break}}
+    let zeit='09:00';if(m=l.match(/(\d{1,2})(?::|\.|\s*uhr\s*)?(\d{2})?\s*uhr|um\s+(\d{1,2})(?::(\d{2}))?/)){const h=m[1]||m[3],mi=m[2]||m[4]||'00';zeit=String(h).padStart(2,'0')+':'+mi}
+    const art=/montage/.test(l)?'Montage':/beratung/.test(l)?'Beratung':'Aufmaß';const wo=(t.match(/\b(?:bei|für|mit)\s+([A-ZÄÖÜ][\wäöüß\-]+(?:\s+[A-ZÄÖÜ][\wäöüß\-]+)?)/)||[])[1]||'';
+    const ort=(t.match(/\bin\s+([A-ZÄÖÜ][\wäöüß\-]+)/)||[])[1]||'';return{art:'termin',t:{id:uid(),tag:isoTag(tag),zeit,titel:art+(wo?' '+wo:''),ort,art,anfrage:(D.anfragen.find(a=>wo&&(a.name||'').toLowerCase().includes(wo.toLowerCase()))||{}).id||'',notiz:''}}}
+  if(/anfrage|rückruf|ruf.*zurück/.test(l)){const n=(t.match(/(?:von|bei|für)\s+([A-ZÄÖÜ][\wäöüß\-]+(?:\s+[A-ZÄÖÜ][\wäöüß\-]+)?)/)||[])[1]||'';const nr=(t.match(/(\+?\d[\d\s\/-]{6,})/)||[])[1]||'';return{art:'anfrage',a:{id:uid(),quelle:'manuell',eingang:new Date().toISOString(),status:'Rückruf',name:n,telefon:nr.trim(),email:'',ort:'',leistungen:[],nachricht:t,notiz:''}}}
+  return{art:'notiz',text:t}}
+let rec=null;
+function sprechen(){const S=window.SpeechRecognition||window.webkitSpeechRecognition;const aus=el('div',{class:'k',style:'min-height:48px'},'…');const inp=el('textarea',{placeholder:'Oder hier tippen: „Termin morgen um 10 Uhr Aufmaß bei Müller in Giebelstadt“'});
+  const vor=el('div');const pruefe=()=>{vor.replaceChildren();const v=verstehe(inp.value||'');if(!inp.value.trim())return;
+    const txt=v.art==='termin'?'Termin: '+v.t.titel+' am '+tagStr(v.t.tag)+' um '+v.t.zeit+(v.t.ort?' in '+v.t.ort:''):v.art==='anfrage'?'Rückruf-Anfrage: '+(v.a.name||'(Name offen)')+' '+v.a.telefon:'Notiz: '+v.text;
+    vor.append(el('div',{class:'hinweis'},txt),el('button',{class:'g',onclick:()=>{if(v.art==='termin')D.termine.push(v.t);else if(v.art==='anfrage')D.anfragen.unshift(v.a);else D.notizen.unshift({id:uid(),zeit:Date.now(),text:v.text});speichern();zu()}},'Anlegen'))};
+  inp.addEventListener('input',pruefe);
+  const zu0=blatt(el('div',{},el('h2',{style:'margin-top:0'},'Sprechen'),S?aus:el('div',{class:'hinweis'},'Spracheingabe gibt es in diesem Browser nicht. Auf dem iPhone: Mikro-Taste der Tastatur.'),inp,vor,el('button',{style:'margin-top:10px',onclick:()=>zu()},'Schließen')));
+  const zu=()=>{try{rec&&rec.stop()}catch{}$('#mic').classList.remove('hoert');zu0()};
+  if(S){rec=new S();rec.lang='de-DE';rec.interimResults=true;rec.continuous=false;$('#mic').classList.add('hoert');rec.onresult=e=>{const x=[...e.results].map(r=>r[0].transcript).join(' ');aus.textContent=x;inp.value=x;pruefe()};rec.onerror=()=>{aus.textContent='Kein Ton erkannt – tippen geht auch.'};rec.onend=()=>$('#mic').classList.remove('hoert');try{rec.start()}catch{}}}
+$('#mic').onclick=sprechen;
+/* ---------- Einstellungen ---------- */
+$('#einst').onclick=()=>{const F=D.firma;const f=el('form',{onsubmit:e=>e.preventDefault()},el('h2',{style:'margin-top:0'},'Einstellungen'),feld('Firma','name',F.name),feld('Adresse','adresse',F.adresse),feld('Telefon','tel',F.tel),feld('E-Mail','mail',F.mail),feld('IBAN (für Rechnungen)','iban',F.iban),feld('Steuernummer (für Rechnungen)','steuernr',F.steuernr),feld('Zahlungsziel in Tagen','zahlungsziel',F.zahlungsziel,'number'),feld('Zusatz im Angebot','zusatz',F.zusatz,'area'),
+  el('label',{},el('input',{type:'checkbox',name:'kleinunternehmer',checked:F.kleinunternehmer,style:'width:auto;margin-right:8px'}),'Kleinunternehmer (§ 19 UStG)'),
+  !window.APP_TOKEN&&feld('Zugangscode (steht in daten/token.txt)','token',localStorage.getItem('werkbank-token')||''),
+  el('div',{class:'hinweis'},'Meldungen: '+('Notification'in window?Notification.permission:'nicht möglich')),
+  el('div',{class:'reihe'},el('button',{class:'g',onclick:()=>{const v=lesen(f);Object.assign(D.firma,{name:v.name,adresse:v.adresse,tel:v.tel,mail:v.mail,iban:v.iban,steuernr:v.steuernr,zahlungsziel:+v.zahlungsziel||14,zusatz:v.zusatz,kleinunternehmer:v.kleinunternehmer});if(v.token!=null)localStorage.setItem('werkbank-token',v.token);speichern();zu();sync()}},'Speichern'),'Notification'in window&&Notification.permission==='default'&&el('button',{onclick:()=>Notification.requestPermission()},'Meldungen erlauben'),el('button',{onclick:()=>zu()},'Schließen')));const zu=blatt(f)};
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+zeige();sync();setInterval(sync,30000);
+</script></body></html>
