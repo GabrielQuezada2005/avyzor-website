@@ -2,7 +2,7 @@
 // Nimmt Website-Anfragen an (POST /api/anfrage) und synchronisiert die App-Daten (GET/PUT /api/daten).
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const PORT = +process.env.PORT || 4870, HOST = process.env.HOST || '127.0.0.1';
-const DIR = path.join(__dirname, 'daten'), PUB = path.join(__dirname, 'public');
+const DIR = process.env.DATA_DIR || path.join(__dirname, 'daten'), PUB = path.join(__dirname, 'public');
 fs.mkdirSync(DIR, { recursive: true });
 const F = n => path.join(DIR, n);
 const lies = (n, d) => { try { return JSON.parse(fs.readFileSync(F(n), 'utf8')); } catch { return d; } };
@@ -13,9 +13,9 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
 // Mail an Adrian (optional): SMTP über SSL (Port 465) mit SEINEM Postfach. Zugangsdaten nur als Umgebungsvariablen, nie im Code:
 // SMTP_HOST SMTP_USER SMTP_PASS [SMTP_PORT=465] [MAIL_TO=SMTP_USER]
 const tls = require('tls');
-function mail(betreff, text) {
-  const H = process.env.SMTP_HOST, U = process.env.SMTP_USER, P = process.env.SMTP_PASS, TO = process.env.MAIL_TO || U;
-  if (!H || !U || !P) return Promise.resolve(false);
+function mail(betreff, text, an) {
+  const H = process.env.SMTP_HOST, U = process.env.SMTP_USER, P = process.env.SMTP_PASS, TO = an || process.env.MAIL_TO || U;
+  if (!H || !U || !P || !/^[^\s<>@,;]+@[^\s<>@,;]+\.[^\s<>@,;]+$/.test(TO)) return Promise.resolve(false);
   return new Promise(ok => {
     const so = tls.connect({ host: H, port: +process.env.SMTP_PORT || 465, servername: H }); so.setTimeout(15000, () => { so.destroy(); ok(false); }); so.on('error', () => ok(false));
     const b64 = x => Buffer.from(x).toString('base64'), clean = x => String(x).replace(/[\r\n]+/g, ' ');
@@ -24,6 +24,36 @@ function mail(betreff, text) {
     so.on('data', d => { puf += d; if (!/(^|\n)\d{3} [^\n]*\n$/.test(puf)) return; const code = +puf.slice(0, 3); puf = ''; if (code >= 400) { so.destroy(); return ok(false); } if (++i < schritte.length) so.write(schritte[i] + '\r\n'); else { so.end(); ok(true); } });
   });
 }
+
+// ---- Erinnerungen: Termin (24 h vorher) und Zahlung (nach Fälligkeit). Nur an Adressen, die der Kunde selbst angegeben hat.
+// Ohne SMTP-Zugang entstehen nur ENTWÜRFE (daten/entwuerfe.json), die Adrian in der App sieht und selbst abschickt.
+const SMTP_AN = () => !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
+const dt = (d) => new Date(d).toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
+const eur = n => (+n || 0).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+async function erinnerungen() {
+  const D = lies('daten.json', {}); const F = D.firma || {}; if (F.auto === false) return;
+  const gesendet = lies('erinnert.json', {}), entw = lies('entwuerfe.json', []); let geaendert = false;
+  const sig = '\n\nMit freundlichen Grüßen\nAdrian Velicu' + (F.tel ? '\nTel. ' + F.tel : '') + (F.adresse ? '\n' + F.adresse : '');
+  const jetzt = Date.now();
+  const los = async (key, an, betreff, text) => {
+    if (gesendet[key] || !an) return; geaendert = true;
+    if (SMTP_AN() && await mail(betreff, text, an)) gesendet[key] = { art: 'gesendet', zeit: new Date().toISOString() };
+    else if (!SMTP_AN()) { gesendet[key] = { art: 'entwurf', zeit: new Date().toISOString() }; entw.push({ id: key, an, betreff, text, zeit: new Date().toISOString() }); }
+  };
+  for (const t of D.termine || []) {
+    const a = (D.anfragen || []).find(x => x.id === t.anfrage); if (!a || !a.email || !t.tag) continue;
+    const start = new Date(t.tag + 'T' + (/^\d\d:\d\d$/.test(t.zeit) ? t.zeit : '09:00') + ':00').getTime();
+    if (start > jetzt && start - jetzt <= 24 * 36e5) await los('t-' + t.id, a.email, 'Erinnerung an Ihren Termin – ' + (F.name || 'Adrian Velicu'),
+      'Guten Tag ' + (a.name || '') + ',\n\nzur Erinnerung: Wir haben einen Termin (' + (t.art || 'Termin') + ') am ' + dt(t.tag) + ' um ' + t.zeit + ' Uhr' + (t.ort ? ' in ' + t.ort : '') + '.\nFalls Sie den Termin nicht wahrnehmen können, rufen Sie mich bitte kurz an.' + sig);
+  }
+  for (const r of D.rechnungen || []) {
+    if (r.status === 'bezahlt' || !r.email || !r.faellig) continue;
+    if (new Date(r.faellig).getTime() + 864e5 <= jetzt) await los('r-' + r.id, r.email, 'Zahlungserinnerung zu Rechnung ' + r.nr,
+      'Guten Tag ' + (r.kunde || '') + ',\n\nzu unserer Rechnung ' + r.nr + ' über ' + eur((r.pos || []).reduce((s, p) => s + (+p.menge || 0) * (+p.preis || 0), 0)) + ' war der ' + dt(r.faellig) + ' als Zahlungsziel genannt. Ich konnte noch keinen Zahlungseingang feststellen.\nFalls Sie bereits bezahlt haben, sehen Sie diese Nachricht bitte als gegenstandslos an. Ansonsten überweisen Sie den Betrag bitte auf das Konto' + (F.iban ? ' ' + F.iban : ' laut Rechnung') + ' (Verwendungszweck ' + r.nr + ').' + sig);
+  }
+  if (geaendert) { schreibe('erinnert.json', gesendet); schreibe('entwuerfe.json', entw); }
+}
+setInterval(() => erinnerungen().catch(() => {}), 10 * 60 * 1000); setTimeout(() => erinnerungen().catch(() => {}), 5000);
 const treffer = {}; // sehr einfache Bremse pro IP
 const lokal = r => /^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/.test(r.socket.remoteAddress);
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type,x-token', 'Access-Control-Allow-Methods': 'GET,POST,PUT,OPTIONS' };
@@ -55,6 +85,8 @@ http.createServer(async (req, res) => {
       if (u.pathname === '/api/eingang' && req.method === 'POST') { // App meldet abgeholte Ids -> aus Eingang entfernen
         const ids = JSON.parse(await body(req, 1e5)).ids || []; schreibe('eingang.json', lies('eingang.json', []).filter(a => !ids.includes(a.id))); return antwort(res, 200, { ok: true });
       }
+      if (u.pathname === '/api/entwuerfe' && req.method === 'GET') return antwort(res, 200, lies('entwuerfe.json', []));
+      if (u.pathname === '/api/entwuerfe' && req.method === 'POST') { const ids = JSON.parse(await body(req, 1e5)).erledigt || []; schreibe('entwuerfe.json', lies('entwuerfe.json', []).filter(e => !ids.includes(e.id))); return antwort(res, 200, { ok: true }); }
       if (u.pathname === '/api/daten' && req.method === 'GET') return antwort(res, 200, lies('daten.json', {}));
       if (u.pathname === '/api/daten' && req.method === 'PUT') { const d = JSON.parse(await body(req, 8e6)); schreibe('daten.json', d); return antwort(res, 200, { ok: true }); }
       return antwort(res, 404, { fehler: 'unbekannt' });

@@ -81,6 +81,7 @@ async function sync(){
     if(neu.length){D.anfragen.unshift(...neu);if('Notification'in window&&Notification.permission==='granted')neu.forEach(a=>new Notification('Neue Anfrage',{body:(a.name||'')+' · '+(a.leistungen||[]).join(', ')}))}
     if(eing.length)await api('/api/eingang',{method:'POST',body:JSON.stringify({ids:eing.map(a=>a.id)})});
     if(!D.stand||!D.anfragen.length&&!D.termine.length){const s=await api('/api/daten');if(s&&s.stand>(D.stand||0)){D=Object.assign({},LEER,s);D.firma=Object.assign({},LEER.firma,D.firma)}}
+    try{window._entw=await api('/api/entwuerfe')}catch{}
     if(neu.length){speichern()}else await push();
   }catch{online=false}
   $('#sync').textContent=online?'● verbunden':'○ nur lokal';$('#sync').style.color=online?'var(--gruen)':'var(--t2)';
@@ -102,6 +103,7 @@ function heute(m){const h=isoTag(new Date()),tt=D.termine.filter(t=>t.tag===h).s
   const neu=D.anfragen.filter(a=>['neu','Rückruf','Terminwunsch'].includes(a.status));
   m.append(el('h2',{},'Heute · '+tagStr(new Date())));
   tt.length?tt.forEach(t=>m.append(terminKarte(t))):m.append(el('div',{class:'leer'},'Heute keine Termine.'));
+  if(window._entw&&window._entw.length){m.append(el('h2',{},'Erinnerungen zum Abschicken ('+window._entw.length+')'));window._entw.forEach(e=>m.append(el('div',{class:'k'},el('div',{class:'t'},e.betreff),el('div',{class:'s'},'an '+e.an),el('div',{class:'reihe'},el('a',{class:'btn klein g',href:'mailto:'+encodeURIComponent(e.an).replace('%40','@')+'?subject='+encodeURIComponent(e.betreff)+'&body='+encodeURIComponent(e.text)},'In Mail öffnen'),el('button',{class:'klein',onclick:async()=>{try{await api('/api/entwuerfe',{method:'POST',body:JSON.stringify({erledigt:[e.id]})})}catch{}window._entw=window._entw.filter(x=>x!==e);zeige()}},'Erledigt')))))}
   m.append(el('h2',{},'Rückruf & neue Anfragen ('+neu.length+')'));
   neu.length?neu.slice(0,8).forEach(a=>m.append(anfrageKarte(a))):m.append(el('div',{class:'leer'},'Alles beantwortet. 👍'));
   const off=D.angebote.filter(g=>g.status==='offen').length,w=D.angebote.filter(g=>g.status==='offen').reduce((s,g)=>s+gesamt(g),0);
@@ -123,14 +125,14 @@ function angebote(m){const l=D.angebote.slice().reverse();l.forEach(g=>{const a=
   R.forEach(r=>m.append(el('div',{class:'k klick',onclick:()=>rechnungBlatt(r.id)},el('div',{class:'z'},el('div',{},el('div',{class:'t'},r.nr+' · '+(r.kunde||'—')),el('div',{class:'s'},'fällig '+new Date(r.faellig).toLocaleDateString('de-DE'))),el('div',{style:'text-align:right'},el('div',{class:'t'},EUR(gesamt(r))),el('span',{class:'b'+(r.status==='bezahlt'?' ok':(new Date(r.faellig)<new Date()?' dr':''))},r.status==='bezahlt'?'bezahlt':(new Date(r.faellig)<new Date()?'überfällig':'offen')))))));
   if(!R.length)m.append(el('div',{class:'leer'},'Noch keine Rechnung. Im Angebot: „Rechnung erstellen“.'))}
 function rechnungAus(kopie){const F=D.firma,h=new Date(),f=new Date(Date.now()+(+F.zahlungsziel||14)*864e5);
-  const r={id:uid(),art:'Rechnung',nr:'R-'+h.getFullYear()+'-'+String(D.zaehlerR||1).padStart(3,'0'),datum:h.toISOString(),leistung:isoTag(h),faellig:f.toISOString(),kunde:kopie.kunde,adresse:kopie.adresse,anfrage:kopie.anfrage,angebot:kopie.nr,pos:JSON.parse(JSON.stringify(kopie.pos)),status:'offen',text:'Für meine Leistungen (laut Angebot '+kopie.nr+') berechne ich:'};
+  const an0=D.anfragen.find(x=>x.id===kopie.anfrage);const r={id:uid(),email:(an0&&an0.email)||'',art:'Rechnung',nr:'R-'+h.getFullYear()+'-'+String(D.zaehlerR||1).padStart(3,'0'),datum:h.toISOString(),leistung:isoTag(h),faellig:f.toISOString(),kunde:kopie.kunde,adresse:kopie.adresse,anfrage:kopie.anfrage,angebot:kopie.nr,pos:JSON.parse(JSON.stringify(kopie.pos)),status:'offen',text:'Für meine Leistungen (laut Angebot '+kopie.nr+') berechne ich:'};
   D.rechnungen=D.rechnungen||[];D.rechnungen.push(r);D.zaehlerR=(D.zaehlerR||1)+1;return r}
 function rechnungBlatt(id){const r=D.rechnungen.find(x=>x.id===id);if(!r)return;const F=D.firma;
   const f=el('form',{onsubmit:e=>e.preventDefault()},el('h2',{style:'margin-top:0'},'Rechnung '+r.nr),el('div',{class:'s'},(r.kunde||'—')+(r.adresse?' · '+r.adresse:'')+' · aus Angebot '+r.angebot),
     el('div',{class:'k',style:'margin-top:10px'},r.pos.filter(p=>p.text||p.preis).map(p=>el('div',{class:'z s'},el('span',{},p.menge+' × '+p.text),el('b',{},EUR((+p.menge||0)*(+p.preis||0))))),el('div',{class:'summe'},'Gesamt '+EUR(gesamt(r)))),
     el('div',{class:'hinweis'},F.kleinunternehmer?'Kleinunternehmer: Auf der Rechnung steht „Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.“':'Umsatzsteuer wird in dieser Fassung nicht ausgewiesen.'),
     (!F.iban||!F.steuernr)&&el('div',{class:'hinweis',style:'color:var(--rot)'},'Für eine gültige Rechnung noch in den Einstellungen eintragen: '+[!F.iban&&'IBAN',!F.steuernr&&'Steuernummer'].filter(Boolean).join(' und ')+'.'),
-    feld('Leistungsdatum','leistung',r.leistung,'date'),el('label',{},'Status',el('select',{name:'status'},['offen','bezahlt'].map(s=>el('option',{selected:s===r.status},s)))),
+    feld('Leistungsdatum','leistung',r.leistung,'date'),feld('E-Mail des Kunden (für Zahlungserinnerung)','email',r.email,'email'),el('label',{},'Status',el('select',{name:'status'},['offen','bezahlt'].map(s=>el('option',{selected:s===r.status},s)))),
     el('div',{class:'reihe'},el('button',{class:'g',onclick:()=>{Object.assign(r,lesen(f));speichern();zu()}},'Speichern'),el('button',{onclick:()=>{Object.assign(r,lesen(f));speichern();drucken(r)}},'Drucken / PDF'),el('button',{class:'rot',onclick:()=>{if(confirm('Rechnung löschen? (Rechnungsnummern sollten lückenlos bleiben)')){D.rechnungen=D.rechnungen.filter(x=>x!==r);speichern();zu()}}},'Löschen'),el('button',{onclick:()=>zu()},'Schließen')));
   const zu=blatt(f)}
 async function fotos(m){const l=(await fotoAlle()).sort((a,b)=>b.zeit-a.zeit);
@@ -205,8 +207,8 @@ $('#mic').onclick=sprechen;
 $('#einst').onclick=()=>{const F=D.firma;const f=el('form',{onsubmit:e=>e.preventDefault()},el('h2',{style:'margin-top:0'},'Einstellungen'),feld('Firma','name',F.name),feld('Adresse','adresse',F.adresse),feld('Telefon','tel',F.tel),feld('E-Mail','mail',F.mail),feld('IBAN (für Rechnungen)','iban',F.iban),feld('Steuernummer (für Rechnungen)','steuernr',F.steuernr),feld('Zahlungsziel in Tagen','zahlungsziel',F.zahlungsziel,'number'),feld('Zusatz im Angebot','zusatz',F.zusatz,'area'),
   el('label',{},el('input',{type:'checkbox',name:'kleinunternehmer',checked:F.kleinunternehmer,style:'width:auto;margin-right:8px'}),'Kleinunternehmer (§ 19 UStG)'),
   !window.APP_TOKEN&&feld('Zugangscode (steht in daten/token.txt)','token',localStorage.getItem('werkbank-token')||''),
-  el('div',{class:'hinweis'},'Meldungen: '+('Notification'in window?Notification.permission:'nicht möglich')),
-  el('div',{class:'reihe'},el('button',{class:'g',onclick:()=>{const v=lesen(f);Object.assign(D.firma,{name:v.name,adresse:v.adresse,tel:v.tel,mail:v.mail,iban:v.iban,steuernr:v.steuernr,zahlungsziel:+v.zahlungsziel||14,zusatz:v.zusatz,kleinunternehmer:v.kleinunternehmer});if(v.token!=null)localStorage.setItem('werkbank-token',v.token);speichern();zu();sync()}},'Speichern'),'Notification'in window&&Notification.permission==='default'&&el('button',{onclick:()=>Notification.requestPermission()},'Meldungen erlauben'),el('button',{onclick:()=>zu()},'Schließen')));const zu=blatt(f)};
+  el('label',{},el('input',{type:'checkbox',name:'auto',checked:F.auto!==false,style:'width:auto;margin-right:8px'}),'Automatische Erinnerungen an Kunden (Termin, Zahlung)'),el('div',{class:'hinweis'},'Meldungen: '+('Notification'in window?Notification.permission:'nicht möglich')),
+  el('div',{class:'reihe'},el('button',{class:'g',onclick:()=>{const v=lesen(f);Object.assign(D.firma,{name:v.name,adresse:v.adresse,tel:v.tel,mail:v.mail,iban:v.iban,steuernr:v.steuernr,zahlungsziel:+v.zahlungsziel||14,zusatz:v.zusatz,kleinunternehmer:v.kleinunternehmer,auto:v.auto});if(v.token!=null)localStorage.setItem('werkbank-token',v.token);speichern();zu();sync()}},'Speichern'),'Notification'in window&&Notification.permission==='default'&&el('button',{onclick:()=>Notification.requestPermission()},'Meldungen erlauben'),el('button',{onclick:()=>zu()},'Schließen')));const zu=blatt(f)};
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 zeige();sync();setInterval(sync,30000);
 </script></body></html>
